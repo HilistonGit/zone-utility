@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Собрать Windows-zip: ZoneUtility.exe + repak.exe."""
+"""Собрать Windows-zip: один ZoneUtility.exe + vendor/repak.exe."""
 
 from __future__ import annotations
 
 import shutil
 import subprocess
 import sys
+import time
 import zipfile
 from pathlib import Path
 
@@ -40,10 +41,28 @@ def _find_repak() -> Path:
     raise SystemExit("repak.exe не найден — нужен для релиза.")
 
 
+def _smoke_test(exe: Path) -> None:
+    proc = subprocess.Popen(
+        [str(exe)],
+        cwd=str(exe.parent),
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    time.sleep(5)
+    if proc.poll() is not None:
+        raise SystemExit(f"ZoneUtility.exe закрылся сразу, код {proc.returncode}")
+    proc.terminate()
+    try:
+        proc.wait(timeout=8)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(timeout=5)
+
+
 def main() -> int:
     dist = ROOT / "dist"
-    build = ROOT / "build"
-    payload = dist / "ZoneUtility"
+    pack_root = dist / "_pack"
+    payload = pack_root / "ZoneUtility"
     zip_name = f"ZoneUtility-{__version__}-windows-x64.zip"
     zip_path = dist / zip_name
 
@@ -51,27 +70,42 @@ def main() -> int:
     ico = ROOT / "assets" / "zone-utility-icon.ico"
     _png_to_ico(png, ico)
 
-    shutil.rmtree(payload, ignore_errors=True)
-    cmd = [
-        sys.executable,
-        "-m",
-        "PyInstaller",
-        "--noconfirm",
-        "--clean",
-        str(ROOT / "zone-utility.spec"),
-    ]
-    subprocess.check_call(cmd, cwd=str(ROOT))
+    shutil.rmtree(pack_root, ignore_errors=True)
+    built_exe = dist / "ZoneUtility.exe"
+    if built_exe.exists():
+        built_exe.unlink()
 
+    subprocess.check_call(
+        [
+            sys.executable,
+            "-m",
+            "PyInstaller",
+            "--noconfirm",
+            "--clean",
+            str(ROOT / "zone-utility.spec"),
+        ],
+        cwd=str(ROOT),
+    )
+
+    if not built_exe.exists():
+        raise SystemExit(f"PyInstaller не создал {built_exe}")
+
+    # Never ship the incomplete build/ stub — that exe looks for _internal beside itself.
+    stub = ROOT / "build" / "zone-utility" / "ZoneUtility.exe"
+    if stub.exists():
+        stub.unlink()
+
+    payload.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(built_exe, payload / "ZoneUtility.exe")
     vendor = payload / "vendor"
     vendor.mkdir(parents=True, exist_ok=True)
     shutil.copy2(_find_repak(), vendor / "repak.exe")
 
-    readme = payload / "ПРОЧТИ.txt"
-    readme.write_text(
+    (payload / "ПРОЧТИ.txt").write_text(
         "Zone Utility\n"
         "============\n\n"
-        "Запустите ZoneUtility.exe — Python ставить не нужно.\n"
-        "repak.exe уже лежит в папке vendor.\n\n"
+        "Запустите ZoneUtility.exe в этой папке. Python ставить не нужно.\n"
+        "repak.exe уже лежит в vendor.\n\n"
         "Готовые моды появятся в output\\packedfiles рядом с программой.\n"
         "Скопируйте *_P.pak в каталог ~mods у игры.\n\n"
         "Windows может предупредить про неизвестного издателя — это обычная\n"
@@ -79,6 +113,10 @@ def main() -> int:
         encoding="utf-8",
     )
     shutil.copy2(ROOT / "LICENSE", payload / "LICENSE.txt")
+
+    print("smoke test…")
+    _smoke_test(payload / "ZoneUtility.exe")
+    print("smoke test ok")
 
     if zip_path.exists():
         zip_path.unlink()
