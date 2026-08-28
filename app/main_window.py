@@ -87,7 +87,7 @@ class DropList(QListWidget):
 
 
 def _icon() -> QIcon:
-    file = paths.app_dir() / "assets" / "zone-utility-icon.png"
+    file = paths.icon_path()
     if file.exists():
         return QIcon(str(file))
     return QIcon()
@@ -105,7 +105,7 @@ class TitleBar(QFrame):
         lay.setSpacing(8)
 
         mark = QLabel()
-        pix = QPixmap(str(paths.app_dir() / "assets" / "zone-utility-icon.png"))
+        pix = QPixmap(str(paths.icon_path()))
         if not pix.isNull():
             mark.setPixmap(pix.scaled(22, 22, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
         lay.addWidget(mark)

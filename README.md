@@ -6,6 +6,14 @@
 
 ![Окно Zone Utility: слияние трёх модов](docs/screenshot.png)
 
+## Скачать
+
+Готовая сборка Windows: **[Releases → ZoneUtility-…-windows-x64.zip](https://github.com/HilistonGit/zone-utility/releases/latest)**
+
+Распакуйте архив и запустите `ZoneUtility.exe`. Python ставить не нужно: `repak` уже внутри. Готовые моды пишутся в папку `output` рядом с программой.
+
+Windows может показать предупреждение про неизвестного издателя — у сборки нет цифровой подписи. Нажмите «Подробнее» → «Выполнить в любом случае».
+
 ## Зачем это
 
 Оригинальный GUI после 2.0 часто не стартовал или не распаковывал ваниль:
@@ -27,9 +35,9 @@
 
 Готовая сборка: `output/packedfiles/~mods_merged_P.pak` → в каталог `~mods` у игры.
 
-## Запуск
+## Запуск из исходников
 
-Нужны **Python 3.10+** и `repak.exe`.
+Нужны **Python 3.10+** и `repak.exe` (если собираете из исходников, а не из релиза).
 
 1. Скачайте `repak.exe` с [релизов trumank/repak](https://github.com/trumank/repak/releases) и положите в `vendor/` (или укажите путь в Настройках).
 2. Установите зависимости и запустите:
@@ -64,6 +72,15 @@ s2-archive/
   vendor/              сюда кладётся repak.exe
   docs/screenshot.png  снимок интерфейса
 ```
+
+## Сборка релиза
+
+```bat
+python -m pip install -r requirements.txt -r requirements-build.txt
+python scripts/build_release.py
+```
+
+Zip окажется в `dist/ZoneUtility-<версия>-windows-x64.zip`. В него входит `repak.exe`; библиотека Oodle (`oo2core_*.dll`) не кладётся — при необходимости утилита подхватит её из каталога игры.
 
 ## Лицензия
 

@@ -10,9 +10,24 @@ from typing import Optional
 
 
 def app_dir() -> Path:
+    """Writable install dir: next to the exe when frozen, else the project root."""
     if getattr(sys, "frozen", False):
         return Path(sys.executable).resolve().parent
     return Path(__file__).resolve().parents[1]
+
+
+def resource_dir() -> Path:
+    """Bundled assets (PyInstaller extract dir, or the project root)."""
+    if getattr(sys, "frozen", False):
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass:
+            return Path(meipass)
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parents[1]
+
+
+def icon_path() -> Path:
+    return resource_dir() / "assets" / "zone-utility-icon.png"
 
 
 def config_path() -> Path:
@@ -41,7 +56,10 @@ def default_output_dir() -> Path:
         p = Path(stored)
         if p.exists():
             return p
-    out = app_dir().parent / "output"
+    if getattr(sys, "frozen", False):
+        out = app_dir() / "output"
+    else:
+        out = app_dir().parent / "output"
     out.mkdir(parents=True, exist_ok=True)
     return out
 
@@ -52,6 +70,8 @@ def _candidate_repak() -> list[Path]:
     folders = [
         root,
         root / "vendor",
+        resource_dir(),
+        resource_dir() / "vendor",
         root.parent / "repak_cli-x86_64-pc-windows-msvc",
         root.parent,
     ]

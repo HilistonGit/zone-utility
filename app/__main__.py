@@ -11,12 +11,13 @@ from PySide6.QtWidgets import QApplication
 from app import APP_NAME
 from app.main_window import MainWindow
 from app.theme import QSS
+from core import paths as app_paths
 
 
 def main() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
-    icon = ROOT / "assets" / "zone-utility-icon.png"
+    icon = app_paths.icon_path()
     if icon.exists():
         app.setWindowIcon(QIcon(str(icon)))
     app.setStyleSheet(QSS)
