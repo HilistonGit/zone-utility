@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.log
+config.json
+/output/
+/vendor/*.exe
+/vendor/*.dll
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
