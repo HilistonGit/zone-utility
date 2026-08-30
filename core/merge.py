@@ -84,7 +84,7 @@ def unpack_paks(
         if out.exists():
             shutil.rmtree(out, ignore_errors=True)
         if on_line:
-            on_line(f"Распаковка {pak.name} …")
+            on_line(f"Unpacking {pak.name} …")
         repak.unpack(pak, out, aes_key=aes_key, on_line=on_line)
         mapping[name] = out
     return mapping
@@ -114,7 +114,7 @@ def build_plan(unpacked: dict[str, Path], staging: Path) -> MergePlan:
             if rel.lower().endswith(".cfg"):
                 merged, conflicts = cfg.merge_cfg_texts(texts)
                 if merged is not None and not conflicts:
-                    plan.notes.append(f"Автослияние cfg: {rel}")
+                    plan.notes.append(f"Auto merge cfg: {rel}")
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     dest.write_text(merged, encoding="utf-8")
                     continue
@@ -140,7 +140,7 @@ def apply_resolutions(plan: MergePlan) -> None:
             dest.write_text(conflict.merged_text, encoding="utf-8")
             continue
         if not conflict.resolution_mod:
-            raise RuntimeError(f"Конфликт не разрешён: {conflict.rel_path}")
+            raise RuntimeError(f"Conflict not resolved: {conflict.rel_path}")
         match = next(v for v in conflict.versions if v.mod == conflict.resolution_mod)
         shutil.copy2(match.path, dest)
 
@@ -177,14 +177,14 @@ def merge_paks(
         if plan.conflicts:
             if resolve is None:
                 names = ", ".join(c.rel_path for c in plan.conflicts[:8])
-                raise RuntimeError(f"Есть конфликты, нужна ручная правка: {names}")
+                raise RuntimeError(f"There are conflicts, manual edit is needed: {names}")
             ok = resolve(plan)
             if not ok:
-                raise RuntimeError("Слияние отменено.")
+                raise RuntimeError("Merger canceled.")
             apply_resolutions(plan)
 
         if on_line:
-            on_line("Запаковка объединённого архива …")
+            on_line("Packaging the combined archive …")
         dest_pak.parent.mkdir(parents=True, exist_ok=True)
         if dest_pak.exists():
             dest_pak.unlink()

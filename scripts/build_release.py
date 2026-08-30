@@ -25,9 +25,9 @@ def _png_to_ico(png: Path, ico: Path) -> None:
         QApplication(sys.argv)
     pix = QPixmap(str(png))
     if pix.isNull():
-        raise SystemExit(f"Нет иконки: {png}")
+        raise SystemExit(f"No icon: {png}")
     if not pix.save(str(ico), "ICO"):
-        raise SystemExit("Не удалось сохранить .ico")
+        raise SystemExit("Failed to save . ico")
 
 
 def _find_repak() -> Path:
@@ -38,7 +38,7 @@ def _find_repak() -> Path:
     for p in cands:
         if p.exists():
             return p
-    raise SystemExit("repak.exe не найден — нужен для релиза.")
+    raise SystemExit("repak.exe was not found - needed for release.")
 
 
 def _smoke_test(exe: Path) -> None:
@@ -50,7 +50,7 @@ def _smoke_test(exe: Path) -> None:
     )
     time.sleep(5)
     if proc.poll() is not None:
-        raise SystemExit(f"ZoneUtility.exe закрылся сразу, код {proc.returncode}")
+        raise SystemExit(f"ZoneUtility.exe closed immediately, code {proc.returncode}")
     proc.terminate()
     try:
         proc.wait(timeout=8)
@@ -88,7 +88,7 @@ def main() -> int:
     )
 
     if not built_exe.exists():
-        raise SystemExit(f"PyInstaller не создал {built_exe}")
+        raise SystemExit(f"PyInstaller not created {built_exe}")
 
     # Never ship the incomplete build/ stub — that exe looks for _internal beside itself.
     stub = ROOT / "build" / "zone-utility" / "ZoneUtility.exe"
@@ -101,15 +101,15 @@ def main() -> int:
     vendor.mkdir(parents=True, exist_ok=True)
     shutil.copy2(_find_repak(), vendor / "repak.exe")
 
-    (payload / "ПРОЧТИ.txt").write_text(
+    (payload / "read.txt").write_text(
         "Zone Utility\n"
         "============\n\n"
-        "Запустите ZoneUtility.exe в этой папке. Python ставить не нужно.\n"
-        "repak.exe уже лежит в vendor.\n\n"
-        "Готовые моды появятся в output\\packedfiles рядом с программой.\n"
-        "Скопируйте *_P.pak в каталог ~mods у игры.\n\n"
-        "Windows может предупредить про неизвестного издателя — это обычная\n"
-        "неподписанная сборка. Нажмите «Подробнее» → «Выполнить в любом случае».\n",
+        "Run ZoneUtility.exe in this folder. Python does not need to set.\n"
+        "repak.exe is already in vendor.\n\n"
+        "Your mods will appear in output\\packedfiles next to the program.\n"
+        "Copy *_P.pak to the ~mods directory at the game.\n\n"
+        "Windows might warn about an unknown publisher - it’s normal\n"
+        "Unsigned assembly. Click 'Read more' on 'Do it anyway'.\n",
         encoding="utf-8",
     )
     shutil.copy2(ROOT / "LICENSE", payload / "LICENSE.txt")

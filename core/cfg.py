@@ -95,7 +95,7 @@ def _merge_nodes(a: CfgNode, b: CfgNode) -> tuple[CfgNode, list[str]]:
     attrs_a = _split_attrs(a.attrs)
     attrs_b = _split_attrs(b.attrs)
     if attrs_a and attrs_b and attrs_a != attrs_b and "bpatch" not in attrs_a and "bpatch" not in attrs_b:
-        conflicts.append(f"{a.name}: разные атрибуты struct")
+        conflicts.append(f"{a.name}: different struct attributes")
         return a, conflicts
 
     keys = list(dict.fromkeys([*a.fields.keys(), *b.fields.keys()]))
@@ -131,7 +131,7 @@ def merge_cfg_texts(texts: list[str]) -> tuple[Optional[str], list[str]]:
         return "", []
     trees = [parse_cfg(t) for t in texts]
     if any(not t for t in trees) and any(t for t in trees):
-        return None, ["не удалось разобрать cfg"]
+        return None, [" Failed to read cfg"]
 
     merged: dict[str, CfgNode] = {}
     order: list[str] = []

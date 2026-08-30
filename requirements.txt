@@ -1,1 +1,3 @@
 PySide6-Essentials>=6.6
+
+pyside6

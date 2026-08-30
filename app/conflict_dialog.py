@@ -47,7 +47,7 @@ class ConflictDialog(QDialog):
     def __init__(self, plan: MergePlan, parent=None):
         super().__init__(parent)
         self.plan = plan
-        self.setWindowTitle("Zone Utility — конфликты")
+        self.setWindowTitle("Zone Utility — Conflicts")
         self.resize(1280, 780)
         self.setStyleSheet(parent.styleSheet() if parent else "")
 
@@ -55,15 +55,15 @@ class ConflictDialog(QDialog):
         root.setContentsMargins(12, 12, 12, 12)
 
         hint = QLabel(
-            "Одинаковые файлы уже собраны. Ниже только расхождения. "
-            "Выберите источник, отредактируйте результат или задайте приоритет мода."
+            "Identical files have already been collected. Below are only discrepancies. "
+            "Select a source, edit output, or set the mod priority.."
         )
         hint.setWordWrap(True)
         hint.setStyleSheet(f"color: {COLORS['text_dim']};")
         root.addWidget(hint)
 
         prio_row = QHBoxLayout()
-        prio_row.addWidget(QLabel("Приоритет для неразрешённых:"))
+        prio_row.addWidget(QLabel("Priority for unresolved:"))
         self.priority = QComboBox()
         mods = []
         for c in plan.conflicts:
@@ -72,7 +72,7 @@ class ConflictDialog(QDialog):
                     mods.append(v.mod)
         self.priority.addItems(mods)
         prio_row.addWidget(self.priority, 1)
-        apply_all = QPushButton("ПРИМЕНИТЬ КО ВСЕМ")
+        apply_all = QPushButton("APPLY TO ALL")
         apply_all.clicked.connect(self._apply_priority_all)
         prio_row.addWidget(apply_all)
         root.addLayout(prio_row)
@@ -89,9 +89,9 @@ class ConflictDialog(QDialog):
         pick = QHBoxLayout()
         self.left_mod = QComboBox()
         self.right_mod = QComboBox()
-        pick.addWidget(QLabel("Слева"))
+        pick.addWidget(QLabel("Left"))
         pick.addWidget(self.left_mod, 1)
-        pick.addWidget(QLabel("Справа"))
+        pick.addWidget(QLabel("Right"))
         pick.addWidget(self.right_mod, 1)
         ed_l.addLayout(pick)
 
@@ -99,15 +99,15 @@ class ConflictDialog(QDialog):
         self.left = CodeView(True)
         self.right = CodeView(True)
         self.result = CodeView(False)
-        panes.addWidget(self._wrap("ИСТОЧНИК A", self.left))
-        panes.addWidget(self._wrap("ИСТОЧНИК B", self.right))
-        panes.addWidget(self._wrap("РЕЗУЛЬТАТ  (редактируется)", self.result))
+        panes.addWidget(self._wrap("Source A", self.left))
+        panes.addWidget(self._wrap("Source B", self.right))
+        panes.addWidget(self._wrap("Result  (being edited)", self.result))
         panes.setSizes([400, 400, 400])
         ed_l.addWidget(panes, 1)
 
         actions = QHBoxLayout()
-        take_l = QPushButton("← ВЗЯТЬ СЛЕВА")
-        take_r = QPushButton("ВЗЯТЬ СПРАВА →")
+        take_l = QPushButton("← TAKE FROM LEFT")
+        take_r = QPushButton("TAKE FROM RIGHT →")
         take_l.clicked.connect(lambda: self._take("left"))
         take_r.clicked.connect(lambda: self._take("right"))
         actions.addWidget(take_l)
@@ -123,10 +123,10 @@ class ConflictDialog(QDialog):
         status = QLabel("")
         self.status = status
         bottom.addWidget(status, 1)
-        cancel = QPushButton("ОТМЕНА")
+        cancel = QPushButton("CANCEL")
         cancel.setObjectName("danger")
         cancel.clicked.connect(self.reject)
-        save = QPushButton("СОБРАТЬ АРХИВ")
+        save = QPushButton("SAVE/COMPILE ARCHIVE")
         save.setObjectName("primary")
         save.clicked.connect(self._accept)
         bottom.addWidget(cancel)
@@ -165,7 +165,7 @@ class ConflictDialog(QDialog):
             for c in self.plan.conflicts
             if c.resolution_mod is None and c.merged_text is None
         )
-        self.status.setText(f"Конфликтов: {len(self.plan.conflicts)}  ·  не разрешено: {pending}")
+        self.status.setText(f"Conflicts: {len(self.plan.conflicts)}  ·  Not permitted: {pending}")
 
     def _current(self) -> Conflict | None:
         item = self.file_list.currentItem()
@@ -284,9 +284,9 @@ class ConflictDialog(QDialog):
         if pending:
             QMessageBox.warning(
                 self,
-                "Конфликты",
-                f"Не разрешено файлов: {len(pending)}.\n"
-                "Выберите сторону, отредактируйте результат или задайте приоритет мода.",
+                "Conflicts",
+                f"Files not allowed: {len(pending)}.\n"
+                "Select a side, edit the result, or set the mod priority.",
             )
             return
         # persist currently visible editor

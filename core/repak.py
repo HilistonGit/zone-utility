@@ -52,7 +52,7 @@ def run(
     repak = paths.find_repak()
     if not repak:
         raise RepakError(
-            "repak.exe не найден. Положите его в папку vendor/ или рядом с программой."
+            "repak.exe not found. Put it in the vendor/ folder or next to the program."
         )
 
     game = paths.find_game_dir()
@@ -89,7 +89,7 @@ def run(
     process.wait(timeout=timeout)
     output = "\n".join(chunks)
     if process.returncode != 0:
-        raise RepakError(output or f"repak завершился с кодом {process.returncode}")
+        raise RepakError(output or f"repak completed with code {process.returncode}")
     return output
 
 
