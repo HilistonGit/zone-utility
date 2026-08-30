@@ -238,11 +238,11 @@ class MainWindow(QMainWindow):
         lay.setSpacing(4)
         self._nav_buttons: list[QPushButton] = []
         labels = [
-            ("01  РАСПАКОВКА", 0),
-            ("02  ЗАПАКОВКА", 1),
-            ("03  СЛИЯНИЕ", 2),
-            ("04  СОДЕРЖИМОЕ", 3),
-            ("05  НАСТРОЙКИ", 4),
+            ("01  UNPACKING", 0),
+            ("02  PACKING", 1),
+            ("03  MERGE", 2),
+            ("04  CONTENTS", 3),
+            ("05  SETTINGS", 4),
         ]
         for text, idx in labels:
             b = QPushButton(text)
@@ -252,7 +252,7 @@ class MainWindow(QMainWindow):
             lay.addWidget(b)
             self._nav_buttons.append(b)
         lay.addStretch(1)
-        note = QLabel("Моды → ~mods/*_P.pak")
+        note = QLabel("Mods → ~mods/*_P.pak")
         note.setWordWrap(True)
         note.setStyleSheet(f"color: {COLORS['text_dim']}; font-size: 11px;")
         lay.addWidget(note)
@@ -268,7 +268,7 @@ class MainWindow(QMainWindow):
         frame.setObjectName("logdock")
         lay = QVBoxLayout(frame)
         lay.setContentsMargins(10, 8, 10, 8)
-        cap = QLabel("ЖУРНАЛ")
+        cap = QLabel("Logs")
         cap.setObjectName("kicker")
         lay.addWidget(cap)
         self.log = QPlainTextEdit()
@@ -294,8 +294,8 @@ class MainWindow(QMainWindow):
         if rep:
             bits.append(f"repak: {rep.name}")
         else:
-            bits.append("repak: НЕ НАЙДЕН")
-        bits.append("каталог игры найден" if game else "каталог игры не указан")
+            bits.append("repak: NOT FOUND")
+        bits.append("Game directory found" if game else "Game directory not specified")
         self._status.setText("  ·  ".join(bits))
 
     def _aes(self) -> str:
@@ -317,29 +317,29 @@ class MainWindow(QMainWindow):
     def _page_unpack(self) -> QWidget:
         w = QWidget()
         l = QVBoxLayout(w)
-        l.addWidget(QLabel("Распаковать один .pak или все архивы из папки."))
+        l.addWidget(QLabel("Unpack one pak or all archives from the folder."))
         row = QHBoxLayout()
         self.unpack_path = QLineEdit()
-        self.unpack_path.setPlaceholderText("Файл .pak или папка")
-        browse = _btn("ФАЙЛ")
+        self.unpack_path.setPlaceholderText("File . pak or folder")
+        browse = _btn("FILE")
         browse.clicked.connect(self._browse_unpack)
-        browse_dir = _btn("ПАПКА")
+        browse_dir = _btn("FOLDER")
         browse_dir.clicked.connect(self._browse_unpack_dir)
         row.addWidget(self.unpack_path, 1)
         row.addWidget(browse)
         row.addWidget(browse_dir)
         l.addLayout(row)
 
-        self.unpack_recursive = QCheckBox("включая подпапки")
+        self.unpack_recursive = QCheckBox("include subfolders")
         l.addWidget(self.unpack_recursive)
 
         out_row = QHBoxLayout()
         self.unpack_out = QLineEdit(str(paths.default_output_dir() / "unpackedfiles"))
-        out_row.addWidget(QLabel("Куда:"))
+        out_row.addWidget(QLabel("Where:"))
         out_row.addWidget(self.unpack_out, 1)
         l.addLayout(out_row)
 
-        go = _btn("РАСПАКОВАТЬ", primary=True)
+        go = _btn("Unpack", primary=True)
         go.clicked.connect(self._do_unpack)
         l.addWidget(go, alignment=Qt.AlignmentFlag.AlignLeft)
         l.addStretch(1)
@@ -348,11 +348,11 @@ class MainWindow(QMainWindow):
     def _page_pack(self) -> QWidget:
         w = QWidget()
         l = QVBoxLayout(w)
-        l.addWidget(QLabel("Собрать папку мода в .pak. В корне папки должна быть структура Content/…"))
+        l.addWidget(QLabel("Package the mod folder into a .pak file. The folder root must contain the required structure. Content/…"))
         row = QHBoxLayout()
         self.pack_dir = QLineEdit()
-        self.pack_dir.setPlaceholderText("Папка мода")
-        browse = _btn("ОБЗОР")
+        self.pack_dir.setPlaceholderText("Mod folder")
+        browse = _btn("Browse")
         browse.clicked.connect(self._browse_pack_dir)
         row.addWidget(self.pack_dir, 1)
         row.addWidget(browse)
@@ -360,7 +360,7 @@ class MainWindow(QMainWindow):
 
         name_row = QHBoxLayout()
         self.pack_name = QLineEdit("~mods_mymod_P")
-        name_row.addWidget(QLabel("Имя:"))
+        name_row.addWidget(QLabel("Name:"))
         name_row.addWidget(self.pack_name, 1)
         self.pack_ver = QComboBox()
         self.pack_ver.addItems(["V11", "V3", "V8B"])
@@ -370,7 +370,7 @@ class MainWindow(QMainWindow):
         self.pack_out = QLineEdit(str(paths.default_output_dir() / "packedfiles"))
         l.addWidget(self.pack_out)
 
-        go = _btn("ЗАПАКОВАТЬ", primary=True)
+        go = _btn("Pack", primary=True)
         go.clicked.connect(self._do_pack)
         l.addWidget(go, alignment=Qt.AlignmentFlag.AlignLeft)
         l.addStretch(1)
@@ -381,24 +381,24 @@ class MainWindow(QMainWindow):
         l = QVBoxLayout(w)
         l.addWidget(
             QLabel(
-                "Добавьте файлы или укажите папку с модами. Совместимые файлы соберутся сами. "
-                "При конфликте откроется редактор расхождений."
+                "Add files or specify a mod folder. Compatible files will be grouped automatically. "
+                "A conflict editor will open if a conflict occurs."
             )
         )
         self.merge_list = DropList()
         l.addWidget(self.merge_list, 1)
-        self.merge_recursive = QCheckBox("при добавлении папки — включая подпапки")
+        self.merge_recursive = QCheckBox("when adding a folder — including subfolders")
         l.addWidget(self.merge_recursive)
         btns = QHBoxLayout()
-        add = _btn("ДОБАВИТЬ PAK")
+        add = _btn("ADD PAK")
         add.clicked.connect(self._browse_merge)
-        add_dir = _btn("ПАПКА")
+        add_dir = _btn("FOLDER")
         add_dir.clicked.connect(self._browse_merge_dir)
-        rm = _btn("УБРАТЬ")
+        rm = _btn("DELETE")
         rm.setObjectName("danger")
         rm.clicked.connect(self._remove_merge)
-        up = _btn("ВЫШЕ")
-        down = _btn("НИЖЕ")
+        up = _btn("UP")
+        down = _btn("DOWN")
         up.clicked.connect(lambda: self._move_merge(-1))
         down.clicked.connect(lambda: self._move_merge(1))
         btns.addWidget(add)
@@ -411,11 +411,11 @@ class MainWindow(QMainWindow):
 
         name_row = QHBoxLayout()
         self.merge_name = QLineEdit("~mods_merged_P")
-        name_row.addWidget(QLabel("Имя сборки:"))
+        name_row.addWidget(QLabel("Name Row:"))
         name_row.addWidget(self.merge_name, 1)
         l.addLayout(name_row)
 
-        go = _btn("СЛИТЬ В ОДИН PAK", primary=True)
+        go = _btn("Merge into one PAK", primary=True)
         go.clicked.connect(self._do_merge)
         l.addWidget(go, alignment=Qt.AlignmentFlag.AlignLeft)
         return w
@@ -425,10 +425,10 @@ class MainWindow(QMainWindow):
         l = QVBoxLayout(w)
         row = QHBoxLayout()
         self.inspect_path = QLineEdit()
-        browse = _btn("ОБЗОР")
+        browse = _btn("Browse")
         browse.clicked.connect(self._browse_inspect)
         info = _btn("INFO")
-        listing = _btn("СПИСОК ФАЙЛОВ")
+        listing = _btn("File List")
         info.clicked.connect(self._do_info)
         listing.clicked.connect(self._do_list)
         row.addWidget(self.inspect_path, 1)
@@ -445,12 +445,12 @@ class MainWindow(QMainWindow):
     def _page_settings(self) -> QWidget:
         w = QWidget()
         l = QVBoxLayout(w)
-        l.addWidget(QLabel("Инструменты и пути. AES нужен только для зашифрованной ванили."))
+        l.addWidget(QLabel("Tools and paths. AES is only needed for encrypted vanilla."))
 
         self.aes_edit = QLineEdit()
         self.aes_edit.setEchoMode(QLineEdit.EchoMode.Password)
-        self.aes_edit.setPlaceholderText("AES-256 hex, с 0x или без  ·  для модов оставьте пустым")
-        show = QCheckBox("Показать ключ")
+        self.aes_edit.setPlaceholderText("AES-256 hex, with or without 0x  ·  leave blank for mods")
+        show = QCheckBox("Show key")
         show.toggled.connect(
             lambda on: self.aes_edit.setEchoMode(
                 QLineEdit.EchoMode.Normal if on else QLineEdit.EchoMode.Password
@@ -465,7 +465,7 @@ class MainWindow(QMainWindow):
             g = paths.find_game_dir()
             if g:
                 self.game_dir_edit.setText(str(g))
-        gbtn = _btn("ПАПКА ИГРЫ")
+        gbtn = _btn("Game Folder")
         gbtn.clicked.connect(self._browse_game)
         grow = QHBoxLayout()
         grow.addWidget(self.game_dir_edit, 1)
@@ -483,7 +483,7 @@ class MainWindow(QMainWindow):
         rrow.addWidget(rbtn)
         l.addLayout(rrow)
 
-        save = _btn("СОХРАНИТЬ", primary=True)
+        save = _btn("SAVE", primary=True)
         save.clicked.connect(self._save_settings)
         l.addWidget(save, alignment=Qt.AlignmentFlag.AlignLeft)
         l.addStretch(1)
@@ -502,12 +502,12 @@ class MainWindow(QMainWindow):
 
     def _browse_unpack_dir(self) -> None:
         start = str(paths.paks_dir() or Path.home())
-        d = QFileDialog.getExistingDirectory(self, "Папка с архивами", start)
+        d = QFileDialog.getExistingDirectory(self, "Archive folder", start)
         if d:
             self.unpack_path.setText(d)
 
     def _browse_pack_dir(self) -> None:
-        d = QFileDialog.getExistingDirectory(self, "Папка мода")
+        d = QFileDialog.getExistingDirectory(self, "Mod folder")
         if d:
             self.pack_dir.setText(d)
 
@@ -517,12 +517,12 @@ class MainWindow(QMainWindow):
             self.inspect_path.setText(fn)
 
     def _browse_merge(self) -> None:
-        files, _ = QFileDialog.getOpenFileNames(self, "Моды", str(Path.home()), "Pak (*.pak)")
+        files, _ = QFileDialog.getOpenFileNames(self, "Mods", str(Path.home()), "Pak (*.pak)")
         for fn in files:
             self.merge_list.add_pak(Path(fn))
 
     def _browse_merge_dir(self) -> None:
-        d = QFileDialog.getExistingDirectory(self, "Папка с модами")
+        d = QFileDialog.getExistingDirectory(self, "Mod folder")
         if d:
             self._add_paks_from(Path(d))
 
@@ -530,7 +530,7 @@ class MainWindow(QMainWindow):
         recursive = self.merge_recursive.isChecked()
         paks = paths.collect_paks(source, recursive=recursive)
         if not paks:
-            QMessageBox.information(self, APP_NAME, "В указанном месте нет .pak файлов.")
+            QMessageBox.information(self, APP_NAME, "There are no .pak files in the specified location.")
             return 0
         added = 0
         for pak in paks:
@@ -538,11 +538,11 @@ class MainWindow(QMainWindow):
             self.merge_list.add_pak(pak)
             if self.merge_list.count() > before:
                 added += 1
-        self._log(f"Добавлено архивов: {added} из {source}")
+        self._log(f"Archives added: {added} from {source}")
         return added
 
     def _browse_game(self) -> None:
-        d = QFileDialog.getExistingDirectory(self, "Корень игры")
+        d = QFileDialog.getExistingDirectory(self, "Root of the game folder")
         if d:
             self.game_dir_edit.setText(d)
 
@@ -557,8 +557,8 @@ class MainWindow(QMainWindow):
         self._cfg["output_dir"] = str(paths.default_output_dir())
         paths.save_config(self._cfg)
         self._refresh_status()
-        self._log("Настройки сохранены.")
-        QMessageBox.information(self, APP_NAME, "Сохранено.")
+        self._log("Settings saved.")
+        QMessageBox.information(self, APP_NAME, "Saved.")
 
     def _remove_merge(self) -> None:
         for item in self.merge_list.selectedItems():
@@ -578,19 +578,19 @@ class MainWindow(QMainWindow):
             return
         source = Path(self.unpack_path.text().strip())
         if not source.exists():
-            QMessageBox.warning(self, APP_NAME, "Укажите существующий .pak или папку")
+            QMessageBox.warning(self, APP_NAME, "Specify an existing .pak file or folder.")
             return
         recursive = self.unpack_recursive.isChecked()
         paks = paths.collect_paks(source, recursive=recursive)
         if not paks:
-            QMessageBox.warning(self, APP_NAME, "В указанном месте нет .pak файлов")
+            QMessageBox.warning(self, APP_NAME, "There are no .pak files in the specified location.")
             return
         dest_root = Path(self.unpack_out.text().strip())
         if len(paks) > 1:
             answer = QMessageBox.question(
                 self,
                 APP_NAME,
-                f"Найдено архивов: {len(paks)}.\nРаспаковать все в\n{dest_root} ?",
+                f"Archives found: {len(paks)}.\n Unpack all to\n{dest_root} ?",
             )
             if answer != QMessageBox.StandardButton.Yes:
                 return
@@ -613,7 +613,7 @@ class MainWindow(QMainWindow):
             on_line=self._log,
             on_ok=lambda last: self._done(
                 True,
-                f"Готово ({len(paks)}):\n{last if len(paks) == 1 else dest_root}",
+                f"Done ({len(paks)}):\n{last if len(paks) == 1 else dest_root}",
             ),
             on_fail=lambda e: self._done(False, e),
         )
@@ -623,7 +623,7 @@ class MainWindow(QMainWindow):
             return
         src = Path(self.pack_dir.text().strip())
         if not src.exists():
-            QMessageBox.warning(self, APP_NAME, "Укажите папку мода")
+            QMessageBox.warning(self, APP_NAME, "Specify the mod folder.")
             return
         name = self.pack_name.text().strip()
         if not name.endswith(".pak"):
@@ -640,7 +640,7 @@ class MainWindow(QMainWindow):
             self,
             work,
             on_line=self._log,
-            on_ok=lambda _r: self._done(True, f"Собран:\n{dest}"),
+            on_ok=lambda _r: self._done(True, f"Assembled: \n{dest}"),
             on_fail=lambda e: self._done(False, e),
         )
 
@@ -653,7 +653,7 @@ class MainWindow(QMainWindow):
     def _inspect_cmd(self, kind: str) -> None:
         pak = Path(self.inspect_path.text().strip())
         if not pak.exists():
-            QMessageBox.warning(self, APP_NAME, "Укажите .pak")
+            QMessageBox.warning(self, APP_NAME, "Specify .pak")
             return
         self._set_busy(True)
 
@@ -673,7 +673,7 @@ class MainWindow(QMainWindow):
             return
         paks = self.merge_list.paths()
         if len(paks) < 2:
-            QMessageBox.warning(self, APP_NAME, "Добавьте хотя бы два .pak")
+            QMessageBox.warning(self, APP_NAME, "Add at least two .pak")
             return
         name = self.merge_name.text().strip()
         if not name.endswith(".pak"):
@@ -707,7 +707,7 @@ class MainWindow(QMainWindow):
             if plan.conflicts:
                 dlg = ConflictDialog(plan, self)
                 if dlg.exec() != ConflictDialog.DialogCode.Accepted:
-                    self._done(False, "Слияние отменено.")
+                    self._done(False, "Merger canceled.")
                     return
                 try:
                     merge_mod.apply_resolutions(plan)
@@ -715,7 +715,7 @@ class MainWindow(QMainWindow):
                     self._done(False, str(exc))
                     return
             else:
-                self._log("Конфликтов нет — собираю архив.")
+                self._log("No conflicts - collecting archive.")
 
             def pack_work(*, on_line):
                 return repak.pack(staging, dest_pak, version="V11", on_line=on_line)
@@ -724,7 +724,7 @@ class MainWindow(QMainWindow):
                 self,
                 pack_work,
                 on_line=self._log,
-                on_ok=lambda _r: self._done(True, f"Сборка готова:\n{dest_pak}"),
+                on_ok=lambda _r: self._done(True, f"Ready to assemble: \n{dest_pak}"),
                 on_fail=lambda e: self._done(False, e),
             )
 
@@ -739,10 +739,10 @@ class MainWindow(QMainWindow):
     def _done(self, ok: bool, message: str | None) -> None:
         self._set_busy(False)
         if message:
-            prefix = "Успех: " if ok else "Ошибка: "
+            prefix = "Success: " if ok else "Error: "
             self._log(prefix + message.replace("\n", " "))
         if ok:
-            self._status.setText((message or "Готово").split("\n")[0])
+            self._status.setText((message or "Done").split("\n")[0])
         elif message:
             QMessageBox.critical(self, APP_NAME, message)
         self._refresh_status()
@@ -773,4 +773,4 @@ class MainWindow(QMainWindow):
                         added += 1
         event.acceptProposedAction()
         if added:
-            self._log(f"Добавлены pak из drag-and-drop: {added}")
+            self._log(f"Added pak from drag-and-drop: {added}")

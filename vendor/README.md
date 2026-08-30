@@ -1,4 +1,4 @@
-Положите сюда `repak.exe` с [релизов trumank/repak](https://github.com/trumank/repak/releases)
-(архив `repak_cli-x86_64-pc-windows-msvc.zip`).
+Download `repak.exe` from here [trumank/repak](https://github.com/trumank/repak/releases)
+(Archive `repak_cli-x86_64-pc-windows-msvc.zip`).
 
-Zone Utility ищет бинарник в этом каталоге, в настройках и рядом с программой.
+Zone Utility looks for binaries in this directory, in the settings and next to the program.

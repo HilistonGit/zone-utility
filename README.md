@@ -1,87 +1,87 @@
 # Zone Utility
 
-Графическая утилита для `.pak` модов **S.T.A.L.K.E.R. 2: Heart of Chornobyl**: распаковка, запаковка и слияние нескольких архивов в один.
+Graphical utility for `pak` mods **S.T.A.L.K.E.R. 2: Heart of Chornobyl**: unpacking, packing and merging multiple archives into one.
 
-Сделана под патч **2.0** (UE 5.5.4). Это форк [repak-gui-stalker2](https://github.com/jj-repository/repak-gui-stalker2) с исправленным вызовом [trumank/repak](https://github.com/trumank/repak), пакетной работой с папками и редактором конфликтов.
+Made under patch **2.0** (UE 5.5.4). This is a fork [repak-gui-stalker2](https://github.com/jj-repository/repak-gui-stalker2) with a fixed call [trumank/repak](https://github.com/trumank/repak), folder batch work and conflict editor.
 
-![Окно Zone Utility: слияние трёх модов](docs/screenshot.png)
+![Window Zone Utility: merge three mods](docs/screenshot.png)
 
-## Скачать
+## Download
 
-Готовая сборка Windows: **[Releases → ZoneUtility-…-windows-x64.zip](https://github.com/HilistonGit/zone-utility/releases/latest)**
+Windows build ready: **[ZoneUtility-... -windows-x64.zip](https://github.com/HilistonGit/zone-utility/releases/latest)**
 
-Распакуйте архив и запустите `ZoneUtility.exe`. Python ставить не нужно: `repak` уже внутри. Готовые моды пишутся в папку `output` рядом с программой.
+Unzip the archive and run `ZoneUtility.exe`. Python does not need to put `repak` already inside. Finished mods are written in the `output` folder next to the program.
 
-Windows может показать предупреждение про неизвестного издателя — у сборки нет цифровой подписи. Нажмите «Подробнее» → «Выполнить в любом случае».
+Windows can show a warning about an unknown publisher - the build has no digital signature. Click "More Details" on "Do it anyway".
 
-## Зачем это
+## Why is it
 
-Оригинальный GUI после 2.0 часто не стартовал или не распаковывал ваниль:
+The original GUI after 2.0 often didn’t launch or unpack vanilla:
 
-- искал `repak.exe` только рядом с собой;
-- передавал `--aes-key` **после** подкоманды, хотя `repak` ждёт ключ **до** `unpack` / `info`;
-- не умел склеивать несколько модов и не принимал папку целиком.
+- looked for `repak.exe` only next to myself;
+- passed `--aes-key` **after** the subcommands, although `repak` is waiting for the key **before** `unpack` / `info`;
+- did not know how to glue together several mods and did not accept the entire folder.
 
-Конфиги по-прежнему лежат в `.pak`. Для правки `.cfg` IoStore (`.utoc` / `.ucas`) не нужен. Готовый мод — обычный незашифрованный `.pak` в `~mods`.
+The configurations are still in `pak`. For editing `.cfg` IoStore (`.utoc`/ `.ucas`), you don’t need it. The ready-made fashion is a regular unencrypted `.pak` in `~mods`.
 
-## Возможности
+## Opportunities
 
-- **Распаковка** одного `.pak` или всех архивов из папки (по желанию — с подпапками).
-- **Запаковка** папки мода в `.pak` (V11 / V3 / V8B).
-- **Слияние**: файлы или целая папка модов → один архив. Совместимые файлы собираются сами.
-- **Конфликты**: три колонки, как в редакторе сравнений. Можно взять левую/правую сторону, править результат или задать приоритет мода на все файлы сразу.
-- **Содержимое**: `info` и список файлов архива.
-- Drag-and-drop файлов и папок.
+- **Unpacking** one `pak` or all archives from the folder (optionally with subfolders).
+- **Store** the fashion folder in `pak` (V11 / V3 / V8B).
+- **Merge**: Files or an entire folder of mods in one archive. Compatible files are collected by themselves.
+- **Conflicts**: Three columns as in the comparison editor. You can take the left/right side, adjust the result or set a fashion priority on all files at once.
+- **Content**: `info` and the list of archive files.
+- Drag-and-drop files and folders
 
-Готовая сборка: `output/packedfiles/~mods_merged_P.pak` → в каталог `~mods` у игры.
+Ready-made build: `output/packedfiles/~mods_merged_P.pak`   in the `~mods` directory of the game.
 
-## Запуск из исходников
+## Starting from source
 
-Нужны **Python 3.10+** и `repak.exe` (если собираете из исходников, а не из релиза).
+You need **Python 3.10+** and `repak.exe` (if you are collecting from source, not a release).
 
-1. Скачайте `repak.exe` с [релизов trumank/repak](https://github.com/trumank/repak/releases) и положите в `vendor/` (или укажите путь в Настройках).
-2. Установите зависимости и запустите:
+1. Download `repak.exe` from [trumank/repak releases](https://github.com/trumank/repak/releases) and put in `vendor/` (or specify the path in Settings).
+2. Set dependencies and run:
 
-```bat
+`bat
 cd s2-archive
 python -m pip install -r requirements.txt
 run.bat
-```
+`
 
-Либо: `python run.py`.
+Either: `python run.py`
 
-Программа ищет `repak.exe` в таком порядке: путь из Настроек → `vendor/repak.exe` → соседний `repak_cli-…` → папка программы.
+The program is looking for `repak.exe` in this order: path from Settings   `vendor/repak.exe`   neighboring `repak_cli-... `   program folder.
 
-AES для модов не нужен. Для зашифрованной ванили вставьте hex-ключ в Настройках. На многих установках 2.0 индекс `.pak` уже не шифруется.
+AES for mods is not needed. For encrypted vanilla, insert the hex key in Settings. 2.0 index `.pak` is no longer encrypted on many installations.
 
-## Как пользоваться
+## How to use
 
-**Распаковка.** Кнопка **ФАЙЛ** или **ПАПКА**, либо перетащите архив/каталог на окно. Каждый `.pak` распаковывается в свою подпапку. Галочка «включая подпапки» по умолчанию выключена — так нельзя случайно разобрать весь игровой `Paks`.
+**Unpacking.** Click **FILE** or **FOLDER**, or drag the archive/directory to the window. Each `.pak` unpacks into their subfolder. The "including subchips" checkbox is disabled by default, so you can’t randomly disassemble the entire `Paks`.
 
-**Запаковка.** Укажите папку, в корне которой есть `Content/…`. Имя лучше вида `~mods_mymod_P.pak`.
+**Backlog.** Specify the folder that has `Content/... ` at its root. Name is better than `~mods_mymod_P.pak`
 
-**Слияние.** **ДОБАВИТЬ PAK** или **ПАПКА**, либо бросьте каталог на список. Порядок в списке — приоритет при конфликтах (кнопки **ВЫШЕ** / **НИЖЕ**). Если `.cfg` можно склеить по `struct.begin` — утилита сделает это сама.
+**Merge.** **ADD PAK** or **FOLDER**, or drop the directory into the list. Order in the list is priority for conflicts (buttons **ABOVE** / **BELOW**). If `.cfg` can be glued to `struct.begin`, the utility will do it itself.
 
-## Структура
+## Structure
 
-```
+`
 s2-archive/
-  run.bat / run.py     запуск
-  app/                 окно, тема, редактор конфликтов
-  core/                вызов repak, разбор и слияние cfg
-  vendor/              сюда кладётся repak.exe
-  docs/screenshot.png  снимок интерфейса
-```
+  run.bat / run.py start
+  app/   window, topic, conflict editor
+  core/   call repak, split and merge cfg
+  vendor/   This is where repak.exe is located
+  docs/screenshot.png screenshot of interface
+`
 
-## Сборка релиза
+## Release Build
 
-```bat
+`bat
 python -m pip install -r requirements.txt -r requirements-build.txt
 python scripts/build_release.py
-```
+`
 
-Zip окажется в `dist/ZoneUtility-<версия>-windows-x64.zip`. В него входит `repak.exe`; библиотека Oodle (`oo2core_*.dll`) не кладётся — при необходимости утилита подхватит её из каталога игры.
+Zip will be in `dist/ZoneUtility-<version>-windows-x64.zip'. It includes `repak.exe`; the Oodle library (`oo2core_*.dll`) is not stored - if necessary, the utility will get it from the game directory.
 
-## Лицензия
+## License
 
-MIT. Основано на [repak-gui-stalker2](https://github.com/jj-repository/repak-gui-stalker2) и [trumank/repak](https://github.com/trumank/repak).
+MIT. Based on [repak-gui-stalker2](https://github.com/jj-repository/repak-gui-stalker2) and [trumank/repak](https://github.com/trumank/repak).

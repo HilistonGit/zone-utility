@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Снять скриншот окна Zone Utility для README."""
+"""Remove the screenshot of the Zone Utility window for README."""
 
 from __future__ import annotations
 
@@ -38,8 +38,8 @@ def main() -> int:
     win.merge_list.add_pak(Path(r"D:\Mods\~mods\zMutantHP_50percent_P.pak"))
     win.merge_name.setText("~mods_merged_P")
     win.log.clear()
-    win._log("repak: готов")
-    win._log("Добавлено архивов: 3 из D:\\Mods\\~mods")
+    win._log("repak: ready")
+    win._log("Added Archives: 3 of D:\\Mods\\~mods")
     win._goto(2)
     win.show()
     win.raise_()
